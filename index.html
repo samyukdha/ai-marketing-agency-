@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AETHERIS OPS — Autonomous AI Marketing Agency</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #09090B; color: #F4F4F5; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .card { background: #111114; border: 1px solid #27272A; border-radius: 12px; }
+    .card-hover:hover { border-color: #3F3F46; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <header class="border-b border-zinc-800 bg-zinc-950/90 backdrop-blur sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/40 flex items-center justify-center text-emerald-400 font-bold mono">Æ</div>
+        <div>
+          <span class="font-bold tracking-tight text-white">AETHERIS</span>
+          <span class="text-xs text-zinc-400 ml-2 mono">AUTONOMOUS AI AGENCY</span>
+        </div>
+      </div>
+
+      <div class="flex items-center bg-zinc-900 p-1 rounded-lg border border-zinc-800">
+        <button id="btn-admin-view" onclick="switchRole('admin')" class="px-4 py-1.5 rounded-md text-xs font-semibold bg-emerald-500 text-zinc-950 transition">
+          1. Admin Boss Dashboard
+        </button>
+        <button id="btn-client-view" onclick="switchRole('client')" class="px-4 py-1.5 rounded-md text-xs font-semibold text-zinc-400 hover:text-white transition">
+          2. Client Dashboard
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-zinc-900 border border-emerald-500/50 text-emerald-300 px-4 py-3 rounded-lg shadow-xl text-sm font-medium"></div>
+
+  <main id="view-admin" class="max-w-7xl w-full mx-auto px-4 py-8 space-y-8">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="card p-5">
+        <div class="text-xs text-zinc-400 uppercase tracking-wider">Autonomous Workforce</div>
+        <div class="mt-2 flex items-baseline justify-between">
+          <span class="text-2xl font-bold text-white mono">8 / 8 Online</span>
+          <span class="text-xs text-emerald-400 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>Live</span>
+        </div>
+      </div>
+      <div class="card p-5">
+        <div class="text-xs text-zinc-400 uppercase tracking-wider">Lead Generator Pool</div>
+        <div class="mt-2 flex items-baseline justify-between">
+          <span id="kpi-leads" class="text-2xl font-bold text-white mono">1,000</span>
+          <span class="text-xs text-zinc-400">Enriched B2B Leads</span>
+        </div>
+      </div>
+      <div class="card p-5">
+        <div class="text-xs text-zinc-400 uppercase tracking-wider">Proposals Ready to Send</div>
+        <div class="mt-2 flex items-baseline justify-between">
+          <span id="kpi-ready" class="text-2xl font-bold text-amber-400 mono">18</span>
+          <span class="text-xs text-zinc-400">Drafted by Agent 02</span>
+        </div>
+      </div>
+      <div class="card p-5">
+        <div class="text-xs text-zinc-400 uppercase tracking-wider">Active Agency MRR</div>
+        <div class="mt-2 flex items-baseline justify-between">
+          <span id="kpi-mrr" class="text-2xl font-bold text-emerald-400 mono">€4,969</span>
+          <span class="text-xs text-zinc-400">Silver/Gold/Platinum</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-emerald-500/30 bg-emerald-950/10">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 rounded mono">AGENT 08 • PROJECT MANAGER</span>
+          <span class="text-sm font-semibold text-white">Google Sheet Tracker & Daily Boss Brief</span>
+        </div>
+        <p class="text-xs text-zinc-400 mt-1">Sentinel audits all 7 agents, syncs task rows to Google Sheets, and emails your daily executive report.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
+        <input id="boss-email" type="email" value="boss@aetheris-agency.ai" class="bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white w-52 focus:outline-none focus:border-emerald-500" />
+        <button onclick="triggerDailyBrief()" class="bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs px-4 py-2 rounded-lg transition">
+          Sync Sheet & Send Daily Brief
+        </button>
+      </div>
+    </div>
+
+    <section>
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-bold text-white">Autonomous AI Workforce (8 Agents)</h2>
+        <span class="text-xs text-zinc-400 mono">Repo Architecture: markfulton/ai-employees</span>
+      </div>
+      <div id="agents-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+    </section>
+
+    <section class="card overflow-hidden">
+      <div class="p-5 border-b border-zinc-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-bold text-white">Sales Pipeline & Proposal Queue (1,000 Leads)</h2>
+          <p class="text-xs text-zinc-400">Agent 01 generates 1,000 leads • Agent 02 drafts proposals ready for Boss review, edit & send.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <input id="lead-search" oninput="filterLeads()" type="text" placeholder="Search company or industry..." class="bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500" />
+          <select id="lead-status-filter" onchange="filterLeads()" class="bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-1.5 text-xs text-white">
+            <option value="ALL">All Statuses (1,000)</option>
+            <option value="Proposal Ready" selected>Proposal Ready (Edit & Send)</option>
+            <option value="Sent">Sent</option>
+            <option value="New Lead">New Lead</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto max-h-[460px]">
+        <table class="w-full text-left border-collapse">
+          <thead class="bg-zinc-900/90 text-[11px] uppercase text-zinc-400 sticky top-0">
+            <tr>
+              <th class="py-3 px-4">Lead ID</th>
+              <th class="py-3 px-4">Company & Contact</th>
+              <th class="py-3 px-4">Industry</th>
+              <th class="py-3 px-4">Recommended Plan</th>
+              <th class="py-3 px-4">Status</th>
+              <th class="py-3 px-4 text-right">Boss Actions</th>
+            </tr>
+          </thead>
+          <tbody id="leads-tbody" class="divide-y divide-zinc-800/80 text-xs"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <main id="view-client" class="hidden max-w-7xl w-full mx-auto px-4 py-8 space-y-8">
+    <div class="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-800 pb-4">
+      <div>
+        <h1 id="client-header-title" class="text-xl font-bold text-white">Client Workspace</h1>
+        <p class="text-xs text-zinc-400">Manage your subscription package, view AI-generated media, and upload raw assets for your next delivery.</p>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="toggleClientSubtab('dashboard')" id="tab-client-dash" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-zinc-800 text-white">Dashboard & Deliveries</button>
+        <button onclick="toggleClientSubtab('setup')" id="tab-client-setup" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white border border-zinc-800">Welcome Profile & Plan Setup</button>
+      </div>
+    </div>
+
+    <section id="client-setup-section" class="hidden space-y-6">
+      <div class="card p-6">
+        <h2 class="text-lg font-bold text-white mb-1">Welcome Brand Onboarding & Package Selection</h2>
+        <p class="text-xs text-zinc-400 mb-6">Configure your brand profile so Agents 03–07 automatically tailor visuals, copy, and videos to your identity.</p>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+          <label class="card p-5 cursor-pointer border-zinc-700 hover:border-emerald-500 transition">
+            <div class="flex justify-between items-center">
+              <span class="font-bold text-zinc-200">SILVER</span>
+              <input type="radio" name="plan_choice" value="Silver" class="accent-emerald-500">
+            </div>
+            <div class="text-2xl font-bold text-white mt-2 mono">€49 <span class="text-xs font-normal text-zinc-400">/ month</span></div>
+            <ul class="mt-3 space-y-1.5 text-xs text-zinc-400">
+              <li>• 15 AI Graphics / Images</li>
+              <li>• 10 Ad Copy & Social Posts</li>
+              <li>• 1 Short Promo Video (15s)</li>
+              <li class="text-emerald-400">• Top-up: €5 for 3 extra images</li>
+            </ul>
+          </label>
+
+          <label class="card p-5 cursor-pointer border-emerald-500 bg-emerald-950/10">
+            <div class="flex justify-between items-center">
+              <span class="font-bold text-emerald-400">GOLD (MOST POPULAR)</span>
+              <input type="radio" name="plan_choice" value="Gold" checked class="accent-emerald-500">
+            </div>
+            <div class="text-2xl font-bold text-white mt-2 mono">€149 <span class="text-xs font-normal text-zinc-400">/ month</span></div>
+            <ul class="mt-3 space-y-1.5 text-xs text-zinc-300">
+              <li>• 60 AI Graphics / Images</li>
+              <li>• 40 Ad Copy & Email Flows</li>
+              <li>• 5 Promo Videos / Reels (30s)</li>
+              <li class="text-emerald-400">• Top-up: €5 for 4 extra images</li>
+            </ul>
+          </label>
+
+          <label class="card p-5 cursor-pointer border-zinc-700 hover:border-emerald-500 transition">
+            <div class="flex justify-between items-center">
+              <span class="font-bold text-purple-400">PLATINUM</span>
+              <input type="radio" name="plan_choice" value="Platinum" class="accent-emerald-500">
+            </div>
+            <div class="text-2xl font-bold text-white mt-2 mono">€349 <span class="text-xs font-normal text-zinc-400">/ month</span></div>
+            <ul class="mt-3 space-y-1.5 text-xs text-zinc-400">
+              <li>• 200 AI Graphics / Images</li>
+              <li>• Unlimited Ad Copy & Funnels</li>
+              <li>• 15 Videos + A/B Variants</li>
+              <li class="text-emerald-400">• Priority 2-hour Agent Turnaround</li>
+            </ul>
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Company / Brand Name</label>
+            <input id="setup-company" type="text" value="Baltic Brew Coffee Co." class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Industry / Niche</label>
+            <input id="setup-industry" type="text" value="E-Commerce / Specialty Beverage" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Website URL</label>
+            <input id="setup-website" type="text" value="https://balticbrew.example.com" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Brand Tone & Visual Style</label>
+            <input id="setup-tone" type="text" value="Bold, minimalist, energetic" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white" />
+          </div>
+        </div>
+
+        <button onclick="saveClientSetup()" class="mt-6 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-sm px-6 py-2.5 rounded-lg transition">
+          Save Brand Profile & Activate Subscription
+        </button>
+      </div>
+    </section>
+
+    <section id="client-dash-section" class="space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="card p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs text-zinc-400 uppercase tracking-wider">My Enrolled Plan</span>
+            <span id="client-plan-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">GOLD TIER</span>
+          </div>
+          <div class="text-2xl font-bold text-white mono" id="client-plan-price">€149 / month</div>
+          <div class="text-xs text-zinc-400" id="client-profile-meta">Baltic Brew Coffee Co. • E-Commerce</div>
+          <div class="pt-2 border-t border-zinc-800 flex flex-wrap gap-2">
+            <button onclick="buyTopUp('images_3_for_5eur')" class="bg-zinc-800 hover:bg-zinc-700 text-emerald-400 border border-emerald-500/30 text-xs px-3 py-1.5 rounded-lg font-medium transition">
+              + Buy 3 Images (€5)
+            </button>
+            <button onclick="buyTopUp('video_1_for_12eur')" class="bg-zinc-800 hover:bg-zinc-700 text-purple-300 border border-purple-500/30 text-xs px-3 py-1.5 rounded-lg font-medium transition">
+              + Buy 1 Video (€12)
+            </button>
+          </div>
+        </div>
+
+        <div class="card p-5 lg:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-zinc-900/70 p-4 rounded-lg border border-zinc-800">
+            <div class="text-xs text-zinc-400">Images Generated</div>
+            <div id="stat-images" class="text-2xl font-bold text-white mt-1 mono">42 / 60</div>
+            <div class="text-[11px] text-emerald-400 mt-1">Produced by Kira (Agent 07)</div>
+          </div>
+          <div class="bg-zinc-900/70 p-4 rounded-lg border border-zinc-800">
+            <div class="text-xs text-zinc-400">Copy & Content Packs</div>
+            <div id="stat-copy" class="text-2xl font-bold text-white mt-1 mono">29 / 40</div>
+            <div class="text-[11px] text-emerald-400 mt-1">Written by Julian (Agent 06)</div>
+          </div>
+          <div class="bg-zinc-900/70 p-4 rounded-lg border border-zinc-800">
+            <div class="text-xs text-zinc-400">Promo Videos Rendered</div>
+            <div id="stat-videos" class="text-2xl font-bold text-white mt-1 mono">3 / 5</div>
+            <div class="text-[11px] text-emerald-400 mt-1">Produced by Kira (Agent 07)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="card p-5">
+          <h3 class="text-base font-bold text-white">Request Next Delivery (Raw Assets & Prompt)</h3>
+          <p class="text-xs text-zinc-400 mt-1 mb-4">Upload raw product photos/logos and add instructions. Account Manager Clara (Agent 03) will route your brief to the Creative Pod.</p>
+          
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1">Attach Raw Graphic / Logo / Product Photo</label>
+              <input id="raw-file-input" type="file" class="w-full text-xs text-zinc-300 bg-zinc-900 border border-zinc-700 rounded-lg p-2" />
+            </div>
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1">Text Suggestions for Next Batch</label>
+              <textarea id="client-suggestion-text" rows="3" placeholder="e.g., Create 3 Instagram story graphics highlighting our weekend €5 bundle offer..." class="w-full bg-zinc-900 border border-zinc-700 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-emerald-500"></textarea>
+            </div>
+            <button onclick="submitSuggestion()" class="bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs px-4 py-2 rounded-lg transition">
+              Send Brief to Account Manager (Agent 03)
+            </button>
+          </div>
+        </div>
+
+        <div class="card p-5 space-y-4">
+          <h3 class="text-base font-bold text-white">Recent AI Deliverables & Active Briefs</h3>
+          <div id="client-deliverables-list" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="proposal-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+    <div class="card max-w-xl w-full p-6 space-y-4 border-zinc-700">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-semibold text-amber-400 mono">AGENT 02 • LEAD CLOSER DRAFT</span>
+          <h3 id="modal-lead-title" class="text-lg font-bold text-white">Proposal Editor</h3>
+        </div>
+        <button onclick="closeProposalModal()" class="text-zinc-400 hover:text-white text-sm">✕</button>
+      </div>
+
+      <div>
+        <label class="block text-xs text-zinc-400 mb-1">Email Subject Line</label>
+        <input id="modal-prop-subject" type="text" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white" />
+      </div>
+
+      <div>
+        <label class="block text-xs text-zinc-400 mb-1">Proposal Pitch Body (Editable)</label>
+        <textarea id="modal-prop-body" rows="7" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg p-3 text-xs text-zinc-200 leading-relaxed"></textarea>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="saveProposal(false)" class="px-4 py-2 rounded-lg text-xs font-semibold bg-zinc-800 hover:bg-zinc-700 text-white">
+          Save Draft
+        </button>
+        <button onclick="saveProposal(true)" class="px-4 py-2 rounded-lg text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-zinc-950">
+          Approve & Send Proposal
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="brief-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+    <div class="card max-w-2xl w-full p-6 space-y-4 border-emerald-500/40">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-emerald-400">Sentinel (Agent 08) — Daily Brief & Google Sheet Sync</h3>
+        <button onclick="document.getElementById('brief-modal').classList.add('hidden')" class="text-zinc-400 hover:text-white text-sm">✕</button>
+      </div>
+      <div id="brief-sync-meta" class="text-xs text-zinc-300 bg-zinc-900 p-3 rounded-lg border border-zinc-800"></div>
+      <pre id="brief-text-output" class="bg-zinc-950 border border-zinc-800 p-4 rounded-lg text-xs text-zinc-300 mono whitespace-pre-wrap max-h-80 overflow-y-auto"></pre>
+    </div>
+  </div>
+
+  <script>
+    let APP_STATE = null;
+    let ACTIVE_LEAD_ID = null;
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 3500);
+    }
+
+    function switchRole(role) {
+      const adminView = document.getElementById('view-admin');
+      const clientView = document.getElementById('view-client');
+      const btnAdmin = document.getElementById('btn-admin-view');
+      const btnClient = document.getElementById('btn-client-view');
+
+      if (role === 'admin') {
+        adminView.classList.remove('hidden');
+        clientView.classList.add('hidden');
+        btnAdmin.className = "px-4 py-1.5 rounded-md text-xs font-semibold bg-emerald-500 text-zinc-950 transition";
+        btnClient.className = "px-4 py-1.5 rounded-md text-xs font-semibold text-zinc-400 hover:text-white transition";
+      } else {
+        adminView.classList.add('hidden');
+        clientView.classList.remove('hidden');
+        btnClient.className = "px-4 py-1.5 rounded-md text-xs font-semibold bg-emerald-500 text-zinc-950 transition";
+        btnAdmin.className = "px-4 py-1.5 rounded-md text-xs font-semibold text-zinc-400 hover:text-white transition";
+      }
+    }
+
+    function toggleClientSubtab(tab) {
+      const dash = document.getElementById('client-dash-section');
+      const setup = document.getElementById('client-setup-section');
+      if (tab === 'setup') {
+        setup.classList.remove('hidden');
+        dash.classList.add('hidden');
+      } else {
+        dash.classList.remove('hidden');
+        setup.classList.add('hidden');
+      }
+    }
+
+    async function loadState() {
+      const res = await fetch('/api/state');
+      APP_STATE = await res.json();
+      renderAdmin();
+      renderClient();
+      filterLeads();
+    }
+
+    function renderAdmin() {
+      document.getElementById('kpi-leads').textContent = APP_STATE.metrics.total_leads.toLocaleString();
+      document.getElementById('kpi-ready').textContent = APP_STATE.metrics.ready_proposals;
+      document.getElementById('kpi-mrr').textContent = `€${APP_STATE.metrics.mrr_eur.toLocaleString()}`;
+
+      const grid = document.getElementById('agents-grid');
+      grid.innerHTML = APP_STATE.agents.map(a => `
+        <div class="card card-hover p-4 flex flex-col justify-between space-y-3">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-zinc-800 text-zinc-300">${a.pod}</span>
+              <span class="text-[11px] text-emerald-400 mono">● ${a.status}</span>
+            </div>
+            <h3 class="font-bold text-sm text-white mt-2">${a.name}</h3>
+            <p class="text-xs text-zinc-400 mt-1.5 leading-relaxed">${a.current_task}</p>
+          </div>
+          <div class="pt-3 border-t border-zinc-800/80 flex items-center justify-between">
+            <span class="text-[11px] text-zinc-400 mono">Done: <strong class="text-white">${a.completed_today}</strong></span>
+            <button onclick="runAgent('${a.id}')" class="text-[11px] bg-zinc-800 hover:bg-zinc-700 text-emerald-400 px-2.5 py-1 rounded font-medium transition">
+              ▶ Run Step
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function runAgent(agentId) {
+      const res = await fetch(`/api/agents/${agentId}/run`, { method: 'POST' });
+      const data = await res.json();
+      showToast(`${data.agent.name} completed task cycle (${data.sheet_status.mode})`);
+      loadState();
+    }
+
+    async function filterLeads() {
+      const q = document.getElementById('lead-search').value;
+      const status = document.getElementById('lead-status-filter').value;
+      const res = await fetch(`/api/leads/search?q=${encodeURIComponent(q)}&status=${encodeURIComponent(status)}`);
+      const data = await res.json();
+
+      const tbody = document.getElementById('leads-tbody');
+      tbody.innerHTML = data.leads.map(l => {
+        const badgeColor = l.status === 'Proposal Ready'
+          ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+          : (l.status === 'Sent' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' : 'bg-zinc-800 text-zinc-400 border-zinc-700');
+
+        return `
+          <tr class="hover:bg-zinc-900/60">
+            <td class="py-3 px-4 mono text-zinc-400">${l.id}</td>
+            <td class="py-3 px-4">
+              <div class="font-semibold text-white">${l.company}</div>
+              <div class="text-[11px] text-zinc-500">${l.contact}</div>
+            </td>
+            <td class="py-3 px-4 text-zinc-300">${l.industry}</td>
+            <td class="py-3 px-4 mono text-emerald-400">${l.recommended_plan}</td>
+            <td class="py-3 px-4"><span class="px-2 py-0.5 rounded border text-[11px] ${badgeColor}">${l.status}</span></td>
+            <td class="py-3 px-4 text-right space-x-1.5">
+              <button onclick='openProposalModal(${JSON.stringify(l).replace(/'/g, "&#39;")})' class="bg-zinc-800 hover:bg-zinc-700 text-white px-2.5 py-1 rounded text-[11px] font-medium">
+                View / Edit Proposal
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openProposalModal(lead) {
+      ACTIVE_LEAD_ID = lead.id;
+      document.getElementById('modal-lead-title').textContent = `${lead.company} (${lead.recommended_plan})`;
+      document.getElementById('modal-prop-subject').value = lead.proposal_subject;
+      document.getElementById('modal-prop-body').value = lead.proposal_body;
+      const m = document.getElementById('proposal-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeProposalModal() {
+      const m = document.getElementById('proposal-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    async function saveProposal(sendNow) {
+      const subject = document.getElementById('modal-prop-subject').value;
+      const body = document.getElementById('modal-prop-body').value;
+      await fetch(`/api/leads/${ACTIVE_LEAD_ID}/proposal`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ subject, body, send_now: sendNow })
+      });
+      closeProposalModal();
+      showToast(sendNow ? "Proposal approved & sent to lead!" : "Proposal draft saved.");
+      loadState();
+    }
+
+    function renderClient() {
+      const c = APP_STATE.client;
+      document.getElementById('client-header-title').textContent = `${c.company_name} — Client Portal`;
+      document.getElementById('client-plan-badge').textContent = `${c.plan.toUpperCase()} TIER`;
+      document.getElementById('client-plan-price').textContent = `€${c.price_eur} / month`;
+      document.getElementById('client-profile-meta').textContent = `${c.company_name} • ${c.industry} • ${c.billing_cycle}`;
+
+      document.getElementById('stat-images').textContent = `${c.quotas.images_used} / ${c.quotas.images_total}`;
+      document.getElementById('stat-copy').textContent = `${c.quotas.copy_used} / ${c.quotas.copy_total}`;
+      document.getElementById('stat-videos').textContent = `${c.quotas.videos_used} / ${c.quotas.videos_total}`;
+
+      const list = document.getElementById('client-deliverables-list');
+      const briefsHtml = c.brief_requests.map(b => `
+        <div class="p-3 rounded-lg bg-emerald-950/20 border border-emerald-500/30 flex justify-between items-start gap-2">
+          <div>
+            <span class="text-[10px] font-bold text-emerald-400 mono">NEXT DELIVERY BRIEF • ${b.file_name}</span>
+            <p class="text-xs text-zinc-200 mt-0.5">${b.suggestion}</p>
+          </div>
+          <span class="text-[10px] text-emerald-300 bg-emerald-500/10 px-2 py-0.5 rounded whitespace-nowrap">${b.status}</span>
+        </div>
+      `).join('');
+
+      const assetsHtml = c.deliverables.map(d => `
+        <div class="p-3 rounded-lg bg-zinc-900 border border-zinc-800 flex justify-between items-center">
+          <div>
+            <span class="text-[10px] font-semibold text-zinc-400 mono">[${d.type.toUpperCase()}] • ${d.agent}</span>
+            <div class="text-xs font-medium text-white">${d.title}</div>
+          </div>
+          <span class="text-[11px] text-zinc-500">${d.date}</span>
+        </div>
+      `).join('');
+
+      list.innerHTML = briefsHtml + assetsHtml;
+    }
+
+    async function saveClientSetup() {
+      const plan = document.querySelector('input[name="plan_choice"]:checked').value;
+      const payload = {
+        company_name: document.getElementById('setup-company').value,
+        industry: document.getElementById('setup-industry').value,
+        website: document.getElementById('setup-website').value,
+        brand_tone: document.getElementById('setup-tone').value,
+        brand_color: "#10B981",
+        plan
+      };
+      await fetch('/api/client/setup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      showToast(`Welcome setup saved! Enrolled in ${plan} Package.`);
+      toggleClientSubtab('dashboard');
+      loadState();
+    }
+
+    async function submitSuggestion() {
+      const suggestion = document.getElementById('client-suggestion-text').value;
+      if (!suggestion.trim()) return showToast("Please enter a suggestion or brief note first.");
+      const fileInput = document.getElementById('raw-file-input');
+      const fileName = fileInput.files.length ? fileInput.files[0].name : "brand_reference.png";
+
+      await fetch('/api/client/suggestion', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ suggestion, file_name: fileName })
+      });
+      document.getElementById('client-suggestion-text').value = "";
+      showToast("Raw asset & instructions sent to Clara (Account Manager)!");
+      loadState();
+    }
+
+    async function buyTopUp(packType) {
+      const res = await fetch('/api/client/topup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pack_type: packType })
+      });
+      const data = await res.json();
+      showToast(data.message);
+      loadState();
+    }
+
+    async function triggerDailyBrief() {
+      const email = document.getElementById('boss-email').value;
+      const res = await fetch('/api/pm/daily-brief', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ recipient_email: email })
+      });
+      const data = await res.json();
+      document.getElementById('brief-sync-meta').innerHTML = `
+        <strong>Google Sheet Tracker:</strong> ${data.sheet_status.mode}<br/>
+        <strong>Daily Brief Email:</strong> ${data.email_note}
+      `;
+      document.getElementById('brief-text-output').textContent = data.brief_preview;
+      const m = document.getElementById('brief-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    loadState();
+  </script>
+</body>
+</html>
